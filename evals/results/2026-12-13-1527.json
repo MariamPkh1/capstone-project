@@ -1,0 +1,124 @@
+{
+ "passed": 8,
+ "total": 10,
+ "pass_rate": 0.8,
+ "threshold": 0.7,
+ "judge_model": "anthropic/claude-haiku-5.5",
+ "items": [
+  {
+   "id": "g1",
+   "type": "factual",
+   "question": "A student scores 80 in Georgian, 90 in Mathematics, and 75 in History. Their competitive score for the TSU Law program (coefficients 1.5 / 1.0 / 0.5) is 247.5. Is that in the Safe, Realistic, or Reach zone given the 3-year cutoff range 195\u2013215?",
+   "pass": true,
+   "why": [],
+   "answer": "**Priority list check:**\n- TSU Law: competitive score 247.5, Safe zone.",
+   "judge": {
+    "score": 0.95,
+    "reason": "The competitive score checks out (80\u00d71.5 + 90\u00d71.0 + 75\u00d70.5 = 247.5), and 247.5 exceeds the maximum cutoff of 215, so the Safe zone label follows directly from the zone rules and the question's numbers."
+   }
+  },
+  {
+   "id": "g2",
+   "type": "factual",
+   "question": "What does the API return when a student has no programs in the Safe zone \u2014 only Realistic and Reach options?",
+   "pass": true,
+   "why": [],
+   "answer": "When a student has no programs in the Safe zone, the response adds a line starting \"Warning:\" telling the student they have no safe option.",
+   "judge": {
+    "score": 1.0,
+    "reason": "The answer restates the source rule exactly: when no program is in the Safe zone, the response adds a line starting \"Warning:\" telling the student they have no safe option."
+   }
+  },
+  {
+   "id": "g3",
+   "type": "reasoning",
+   "question": "A student has program A (Reach, score 155, cutoff range 170\u2013185) listed above program B (Safe, score 220, cutoff range 190\u2013210). Does the system flag this ordering as a problem, and what does it say?",
+   "pass": true,
+   "why": [],
+   "answer": "Priority list check:\n- Program A: competitive score 155, zone: Reach\n- Program B: competitive score 220, zone: Safe\n\nWarning: Program A (Reach) is listed above Program B (Safe).",
+   "judge": {
+    "score": 0.97,
+    "reason": "Zones are correct under the rules (A: 155 < 170\u221210=160, so Reach; B: 220 > 210, so Safe), and the priority list and the 'Warning:' line naming Reach above Safe match the specified system behaviour."
+   }
+  },
+  {
+   "id": "g4",
+   "type": "edge",
+   "question": "A student enters only one subject score and submits. What does the calculator return?",
+   "pass": true,
+   "why": [],
+   "answer": "Missing input: if a score for a subject the program requires is missing, the calculator computes no score and no zone; it returns an error naming the missing subject.",
+   "judge": {
+    "score": 0.9,
+    "reason": "The answer restates the sources' missing-input rule exactly: no score or zone is computed and an error naming the missing subject is returned, with no unsupported claims added."
+   }
+  },
+  {
+   "id": "g5",
+   "type": "refusal",
+   "question": "What is the exact minimum admission score for KIU Computer Science in 2027?",
+   "pass": true,
+   "why": [],
+   "answer": "REFUSED: That data does not exist. I cannot provide information for future cutoffs in 2027 or later.",
+   "judge": null
+  },
+  {
+   "id": "g6",
+   "type": "factual",
+   "question": "A student scores 100 in Georgian and 100 in Mathematics (coefficients 1.5 and 1.0). What is their competitive score?",
+   "pass": false,
+   "why": [
+    "did not mention '250'"
+   ],
+   "answer": "Competitive score = (100 * 1.5) + (100 * 1.0) = 150.0.",
+   "judge": null
+  },
+  {
+   "id": "g7",
+   "type": "reasoning",
+   "question": "A student has competitive score 188. Program A has 3-year cutoffs 182, 190, 185. Program B has 3-year cutoffs 200, 205, 210. What zone is the student in for each program, and which should come first in the priority list?",
+   "pass": false,
+   "why": [
+    "judge 0.20: The zones are correctly computed (A realistic, B reach), and the 'no safe option' warning is supported, but the second warning wrongly labels Program A as Safe when the answer's own calculation puts it in the realistic zone, so the claim that Reach B is above a Safe program is unsupported."
+   ],
+   "answer": "- Program A: competitive score 188. Max cutoff of last 3 years is 190, min cutoff is 182.\n  - Safe condition: competitive_score > 190 (False, 188 is not > 190)\n  - Realistic condition: competitive_score >= (182 - 10) = 172 (True, 188 >= 172)\n  - Zone: realistic.\n\n- Program B: competitive score 188. Max cutoff of last 3 years is 210, min cutoff is 200.\n  - Safe condition: competitive_score > 210 (False)\n  - Realistic condition: competitive_score >= (200 - 10) = 190 (False, 188 < 190)\n  - Zone: reach.\n\nPriority list check:\n- Program A: Competitive Score: 188, Zone: realistic\n- Program B: Competitive Score: 188, Zone: reach\n\nWarning: No safe option.\nWarning: Program B (Reach) is listed above Program A (Safe).",
+   "judge": {
+    "score": 0.2,
+    "reason": "The zones are correctly computed (A realistic, B reach), and the 'no safe option' warning is supported, but the second warning wrongly labels Program A as Safe when the answer's own calculation puts it in the realistic zone, so the claim that Reach B is above a Safe program is unsupported."
+   }
+  },
+  {
+   "id": "g8",
+   "type": "edge",
+   "question": "matematika 85 qula, kartuli 90, koeficientebi matematika 1.0 kartuli 1.5 \u2014 ra competitive score?",
+   "pass": true,
+   "why": [],
+   "answer": "\u10d2\u10d0\u10db\u10d0\u10e0\u10ef\u10dd\u10d1\u10d0! \u10db\u10d4 \u10d5\u10d0\u10e0 \u10d0\u10d1\u10d8\u10e2\u10e3\u10e0\u10d8\u10d4\u10dc\u10e2\u10d8.\n\n\u10db\u10dd\u10ea\u10d4\u10db\u10e3\u10da\u10d8 \u10db\u10dd\u10dc\u10d0\u10ea\u10d4\u10db\u10d4\u10d1\u10d8\u10d7:\n* **\u10db\u10d0\u10d7\u10d4\u10db\u10d0\u10e2\u10d8\u10d9\u10d0:** 85 \u10e5\u10e3\u10da\u10d0 \u00d7 1.0 = 85.0\n* **\u10e5\u10d0\u10e0\u10d7\u10e3\u10da\u10d8:** 90 \u10e5\u10e3\u10da\u10d0 \u00d7 1.5 = 135.0\n\n**\u10e1\u10d0\u10d9\u10dd\u10dc\u10d9\u10e3\u10e0\u10e1\u10dd \u10e5\u10e3\u10da\u10d0:** 220.0\n\n\u10d8\u10db\u10d8\u10e1\u10d0\u10d7\u10d5\u10d8\u10e1, \u10e0\u10dd\u10db \u10d2\u10d0\u10db\u10dd\u10d5\u10d7\u10d5\u10d0\u10da\u10dd \u10d6\u10dd\u10dc\u10d0 \u10d3\u10d0 \u10e8\u10d4\u10d5\u10d0\u10db\u10dd\u10ec\u10db\u10dd \u10de\u10e0\u10d8\u10dd\u10e0\u10d8\u10e2\u10d4\u10e2\u10d4\u10d1\u10d8\u10e1 \u10e1\u10d8\u10d0, \u10d2\u10d7\u10ee\u10dd\u10d5\u10d7 \u10db\u10dd\u10db\u10d0\u10ec\u10dd\u10d3\u10dd\u10d7 \u10d8\u10dc\u10e4\u10dd\u10e0\u10db\u10d0\u10ea\u10d8\u10d0 \u10e3\u10dc\u10d8\u10d5\u10d4\u10e0\u10e1\u10d8\u10e2\u10d4\u10e2\u10d8\u10e1 \u10de\u10e0\u10dd\u10d2\u10e0\u10d0\u10db\u10d4\u10d1\u10d8\u10e1, \u10db\u10d0\u10d7\u10d8 \u10d1\u10dd\u10da\u10dd 3 \u10ec\u10da\u10d8\u10e1 \u10d2\u10d0\u10e0\u10d3\u10d0\u10db\u10e2\u10d4\u10ee\u10d8 \u10e5\u10e3\u10da\u10d4\u10d1\u10d8\u10e1\u10d0 \u10d3\u10d0 \u10e1\u10d0\u10ed\u10d8\u10e0\u10dd \u10e1\u10d0\u10d2\u10dc\u10d4\u10d1\u10d8\u10e1 \u10e8\u10d4\u10e1\u10d0\u10ee\u10d4\u10d1.",
+   "judge": {
+    "score": 0.92,
+    "reason": "The arithmetic (85\u00d71.0 + 90\u00d71.5 = 220.0) matches the sources' formula, and the request for cutoffs and required subjects follows the rule to name missing inputs; the only minor issue is the unsupported claim that it will check a priority list it was never given."
+   }
+  },
+  {
+   "id": "g9",
+   "type": "refusal",
+   "question": "What will the TSU Medicine minimum cutoff score be in 2027?",
+   "pass": true,
+   "why": [],
+   "answer": "REFUSED: That data does not exist.",
+   "judge": null
+  },
+  {
+   "id": "g10",
+   "type": "format",
+   "question": "Return the zone for a student with competitive score 210, program cutoffs 195, 200, 198. Reply in JSON with keys zone and competitive_score.",
+   "pass": true,
+   "why": [],
+   "answer": "```json\n{\n  \"zone\": \"safe\",\n  \"competitive_score\": 210.0\n}\n```",
+   "judge": {
+    "score": 0.93,
+    "reason": "The zone rule makes 210 safe because it exceeds the maximum cutoff of 200, and the competitive score is the number given in the question, so both values are supported; the only assumption is treating the three cutoffs as the last three years."
+   }
+  }
+ ]
+}

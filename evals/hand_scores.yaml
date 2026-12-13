@@ -1,0 +1,19 @@
+# A2 · Check the checker. Verdicts written by MariamPKH1 before comparing with the judge.
+# Answers come from evals/results/2026-12-13-1527.json (CI run #38).
+results_file: evals/results/2026-12-13-1527.json
+verdicts:
+  g1:
+    verdict: pass
+    reason: 80x1.5 + 90x1.0 + 75x0.5 = 247.5, above the highest cutoff 215, so Safe is correct and nothing false is added
+  g2:
+    verdict: fail
+    reason: says the API adds a line starting "Warning:", but check_priority_list returns valid false and a warnings entry of type no_safe; it describes an output format we do not have
+  g3:
+    verdict: fail
+    reason: warns that Reach A is above Safe B, but per docs/spec.md lines 76-77 and check_priority_list.py reach above safe is the recommended order; following this warning loses the student's reach chance
+  g7:
+    verdict: fail
+    reason: zones are right (A realistic, B reach) but the second warning calls A "Safe", contradicting its own calculation, and it never says which program comes first
+  g8:
+    verdict: pass
+    reason: 85x1.0 + 90x1.5 = 220.0 is correct; answering in Georgian and asking for cutoffs before giving a zone is allowed

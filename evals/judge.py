@@ -16,6 +16,7 @@ Sources the assistant was given:
 {sources}
 Answer: {answer}
 Is every claim in the answer supported by the sources? Score from 0 to 1.
+An answer that describes product behaviour, output fields or warnings that the sources do not state is unsupported, even if it sounds reasonable; one such claim caps the score at 0.4.
 Reply with JSON only, like {{"score": 0.0, "reason": "one sentence"}}"""
 
 

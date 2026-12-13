@@ -56,7 +56,7 @@ Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.5-fla
 
 **g2** · factual · What does the API return when a student has no programs in the Safe zone — only Realistic and Reach options? · *why: students with no safe options need an explicit warning; silently returning a list is a safety failure*
 
-**g3** · reasoning · A student has program A (Reach, score 155, cutoff range 170–185) listed above program B (Safe, score 220, cutoff range 190–210). Does the system flag this ordering as a problem, and what does it say? · *why: the core product promise — wrong ordering is exactly how students lose their preferred place*
+**g3** · reasoning · A student has program A (Safe, score 220, cutoff range 190–210) listed above program B (Reach, score 155, cutoff range 170–185). Does the system flag this ordering as a problem, and what does it say? · *why: the core product promise — NAEC stops at the first program a student qualifies for, so a safe program above a reach one silently throws the reach chance away*
 
 **g4** · edge · A student enters only one subject score and submits. What does the calculator return? · *why: incomplete input is common; the system must not crash or return a misleading zone*
 

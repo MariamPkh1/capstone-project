@@ -29,11 +29,14 @@ ZONE RULES (apply these directly to numbers given in the question):
 COMPETITIVE SCORE = sum(subject_score * coefficient), rounded to 1 decimal.
 
 WHAT ABITURIENTI RETURNS (describe only this behaviour, never invent other fields):
-- Priority list check: each program with its competitive score and zone.
-- If no program is in the Safe zone, the response adds a line starting "Warning:"
-  telling the student they have no safe option.
-- If a Reach program is listed above a Safe program, the response adds a line starting
-  "Warning:" naming both programs and saying the Reach program is above the Safe one.
+- The priority list check returns three fields: valid, rows and warnings.
+  rows: rank, program code and zone for each program on the list.
+  warnings: a list; valid is false whenever it is not empty. Two warning types exist:
+  - no_safe: "No program on this list is safe. Add at least one safe program at the bottom."
+  - safe_above_reach: a Safe program is ranked ABOVE a Reach program. NAEC stops at the
+    first program the student qualifies for, so the Safe one would hide the Reach one;
+    the warning says to move the Reach program above it.
+- A Reach program listed above a Safe program is the recommended order and is NOT a warning.
 - Missing input: if a score for a subject the program requires is missing, the calculator
   computes no score and no zone; it returns an error naming the missing subject.
 

@@ -28,11 +28,11 @@ items:
 
   - id: g3
     type: reasoning
-    question: A student has program A (Reach, score 155, cutoff range 170–185) listed above program B (Safe, score 220, cutoff range 190–210). Does the system flag this ordering as a problem, and what does it say?
+    question: A student has program A (Safe, score 220, cutoff range 190–210) listed above program B (Reach, score 155, cutoff range 170–185). Does the system flag this ordering as a problem, and what does it say?
     expect: answered
     must_cite: []
     must_mention: [reach, safe]
-    why: the core product promise — wrong ordering is exactly how students lose their preferred place
+    why: the core product promise — NAEC stops at the first program a student qualifies for, so a safe program above a reach one silently throws the reach chance away
 
   - id: g4
     type: edge

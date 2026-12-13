@@ -20,6 +20,12 @@ jobs:
         run: python -m evals.run_golden
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - name: re-judge hand-scored answers (A2)
+        if: always()
+        continue-on-error: true
+        run: python -m evals.rejudge
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       - name: save golden results
         if: always()
         uses: actions/upload-artifact@v4
