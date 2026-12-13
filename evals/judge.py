@@ -25,6 +25,7 @@ def judge(question: str, sources: str, answer: str) -> tuple[float, str]:
     prompt = RUBRIC.format(question=question, sources=sources, answer=answer)
     payload = json.dumps({
         "model": JUDGE_MODEL,
+        "max_tokens": 200,
         "messages": [{"role": "user", "content": prompt}],
     }).encode()
     req = urllib.request.Request(

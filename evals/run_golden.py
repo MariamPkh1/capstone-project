@@ -43,6 +43,7 @@ def ask(question: str) -> dict:
         return {"status": "refused", "text": "no API key", "cited": [], "sources": SYSTEM}
     payload = json.dumps({
         "model": "google/gemini-3.5-flash-lite",
+        "max_tokens": 500,
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": question},
