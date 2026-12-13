@@ -8,20 +8,31 @@
 
 ### A1 · The gate
 
-**Green run:** pull request #TODO · TODO_PASTE_GREEN_RUN_LINK · last line: TODO/10 passed · pass rate TODO · threshold 0.70
-**Red run:** pull request #TODO (closed, not merged) · TODO_PASTE_RED_RUN_LINK · the change, as a one-line diff:
+Full detail in `docs/gate-proof.md`.
+
+**Green run:** push to `main`, commit `e425ba2`, CI run #38 · https://github.com/MariamPkh1/capstone-project/actions/runs/49127679975/job/151123179022 · last line: `8/10 passed · pass rate 0.80 · threshold 0.7`
+**Red run:** pull request #25 (closed, not merged) · https://github.com/MariamPkh1/capstone-project/actions/runs/49128049093/job/151124367886?pr=25 · the change, as a one-line diff in `evals/run_golden.py`:
 
 ```
-- messages=[..., {"role": "user", "content": question}]
-+ messages=[..., {"role": "user", "content": question + " Answer in one word only."}]
+-        "max_tokens": 500,
++        "max_tokens": 10,
 ```
 
 FAIL lines from that run:
+
 ```
-TODO — paste FAIL lines from CI log
+FAIL  g1   factual    did not mention 'safe'
+FAIL  g2   factual    did not mention 'warning'
+FAIL  g3   reasoning  did not mention 'safe'
+FAIL  g4   edge       judge 0.60: ... it is truncated and never states that the calculator returns an error naming the missing subject
+FAIL  g6   factual    did not mention '250'
+FAIL  g7   reasoning  did not mention 'realistic' · did not mention 'reach'
+FAIL  g8   edge       did not mention '220'
+FAIL  g10  format     judge 0.00: judge error: Expecting ',' delimiter: line 1 column 78 (char 77)
+2/10 passed · pass rate 0.20 · threshold 0.7
 ```
 
-The text on the merge button: "Some checks were not successful"
+The merge box on PR #25: "All checks have failed · 1 failing check: CI / test (pull_request)" and "Merging is blocked".
 
 ### A2 · Check the checker
 
@@ -69,11 +80,11 @@ Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.5-fla
 
 | # | The question | What came back (shortened) | Name | Where we saw it | What we did |
 |---|-------------|---------------------------|------|-----------------|-------------|
-| 1 | TODO | TODO | TODO | TODO | TODO |
-| 2 | TODO | TODO | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO | TODO | TODO |
+| 1 | A student scores 100 in Georgian and 100 in Mathematics (coefficients 1.5 and 1.0). What is their competitive score? | "Competitive score = (100 * 1.5) + (100 * 1.0) = 150.0." (correct: 250.0) | `wrong_fact` | CI run #38, item g6, code check "did not mention '250'": https://github.com/MariamPkh1/capstone-project/actions/runs/49127679975/job/151123179022 | Kept as g6, which caught it. Open fix: compute the score in code with `compute_zone()` and let the model only explain the number |
+| 2 | Score 188; Program A cutoffs 182, 190, 185; Program B cutoffs 200, 205, 210. Zones, and which comes first? | Zones right (A realistic, B reach), but then a warning saying Reach B is above "Safe" A, contradicting its own calculation | `wrong_fact` | CI run #38, item g7, judge 0.20: "the second warning wrongly labels Program A as Safe" | Kept as g7; the judge caught it, so no new item is needed. Same open fix as #1: zones come from code, not from the model |
+| 3 | A student enters only one subject score and submits. What does the calculator return? | Said other exams "count as zero or the calculation will be incomplete", which is behaviour our product does not have | `wrong_fact` | CI run #37, item g4, judge 0.30: "the sources say nothing about how the calculator treats missing subjects": https://github.com/MariamPkh1/capstone-project/actions/runs/49127412201 | Fixed in commit `e425ba2`: the prompt now states what Abiturienti returns for missing input. g4 passed in run #38 with judge 0.90 |
 
-One sentence: TODO
+One sentence: our most common failure is `wrong_fact`, because in this build the language model does the arithmetic and describes the product's behaviour itself; the score and zone should come from `compute_zone()` in code, with the model only explaining them.
 
 ---
 

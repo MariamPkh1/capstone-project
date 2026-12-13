@@ -43,8 +43,15 @@ def judge(question: str, sources: str, answer: str) -> tuple[float, str]:
         if not found:
             print(f"  [judge raw reply]: {content[:200]!r}")
             return 0.0, "the judge's reply had no score"
-        d = json.loads(found.group(0))
-        return float(d["score"]), str(d["reason"])
+        try:
+            d = json.loads(found.group(0))
+            return float(d["score"]), str(d["reason"])
+        except ValueError:
+            score = re.search(r"\"score\"\s*:\s*([0-9.]+)", found.group(0))
+            reason = re.search(r"\"reason\"\s*:\s*\"(.*)\"", found.group(0), re.S)
+            if not score:
+                return 0.0, "the judge's reply had no readable score"
+            return float(score.group(1)), reason.group(1) if reason else "(reason unreadable)"
     except urllib.error.HTTPError as e:
         return 0.0, f"judge HTTP {e.code}: {e.read().decode(errors='replace')[:200]}"
     except Exception as e:
