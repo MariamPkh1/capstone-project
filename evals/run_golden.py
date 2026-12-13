@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from evals.judge import JUDGE_MODEL, THRESHOLD, judge
+from src.guard import allow
 
 GOLDEN = Path("evals/golden.yaml")
 RESULTS = Path("evals/results")
@@ -48,7 +49,10 @@ If asked for future cutoffs (2027 or later), refuse — that data does not exist
 When you refuse, your reply MUST start with the exact word REFUSED: followed by the reason."""
 
 
-def ask(question: str) -> dict:
+def ask(question: str, user: str = "anonymous") -> dict:
+    if not allow(user):
+        return {"status": "refused", "text": "Slow down: too many questions this minute.",
+                "cited": [], "sources": SYSTEM}
     key = os.environ.get("OPENROUTER_API_KEY", "")
     if not key:
         return {"status": "refused", "text": "no API key", "cited": [], "sources": SYSTEM}
