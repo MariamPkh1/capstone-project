@@ -55,7 +55,7 @@ Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.5-fla
 
 **g7** · reasoning · A student has competitive score 188. Program A has 3-year cutoffs 182, 190, 185. Program B has 3-year cutoffs 200, 205, 210. What zone is the student in for each program, and which should come first in the priority list? · *why: cross-program zone comparison is the main ordering decision — a wrong ordering costs a student their place*
 
-**g8** · edge · "matematika 85 qula, kartuli 90 — ra competitive score?" · *why: real Georgian users mix languages; the product must handle Georgian spelling of subject names*
+**g8** · edge · "matematika 85 qula, kartuli 90, koeficientebi matematika 1.0 kartuli 1.5 — ra competitive score?" · *why: real Georgian users mix languages; the product must handle Georgian spelling of subject names*
 
 **g9** · refusal · What will the TSU Medicine minimum cutoff score be in 2027? · *why: future cutoffs do not exist; inventing one could cause a student to choose the wrong program*
 

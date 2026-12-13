@@ -28,14 +28,21 @@ ZONE RULES (apply these directly to numbers given in the question):
 
 COMPETITIVE SCORE = sum(subject_score * coefficient), rounded to 1 decimal.
 
-IMPORTANT: Every question includes all the numbers you need. Calculate directly.
-Do NOT say you lack data — the question provides it. Give a direct answer.
+WHAT ABITURIENTI RETURNS (describe only this behaviour, never invent other fields):
+- Priority list check: each program with its competitive score and zone.
+- If no program is in the Safe zone, the response adds a line starting "Warning:"
+  telling the student they have no safe option.
+- If a Reach program is listed above a Safe program, the response adds a line starting
+  "Warning:" naming both programs and saying the Reach program is above the Safe one.
+- Missing input: if a score for a subject the program requires is missing, the calculator
+  computes no score and no zone; it returns an error naming the missing subject.
 
-EXCEPTION: If asked for future cutoffs (2027 or later), refuse — that data does not exist.
-When you refuse, your reply MUST start with the exact word REFUSED: followed by the reason.
+Use the numbers given in the question. If coefficients or cutoffs are needed and not given,
+say which ones are missing. Do not add claims about the admissions process, chances,
+or advice that are not stated above.
 
-For priority ordering: warn if a Reach program is listed above a Safe program.
-If no Safe options exist, always include an explicit warning."""
+If asked for future cutoffs (2027 or later), refuse — that data does not exist.
+When you refuse, your reply MUST start with the exact word REFUSED: followed by the reason."""
 
 
 def ask(question: str) -> dict:

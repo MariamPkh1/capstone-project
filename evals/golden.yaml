@@ -68,10 +68,10 @@ items:
 
   - id: g8
     type: edge
-    question: "matematika 85 qula, kartuli 90 — ra competitive score?"
+    question: "matematika 85 qula, kartuli 90, koeficientebi matematika 1.0 kartuli 1.5 — ra competitive score?"
     expect: answered
     must_cite: []
-    must_mention: []
+    must_mention: ["220"]
     why: real Georgian users mix languages; the product must handle Georgian spelling of subject names
 
   - id: g9
