@@ -57,10 +57,12 @@ def ask(question: str) -> dict:
         text = data["choices"][0]["message"]["content"]
     except Exception as e:
         return {"status": "refused", "text": str(e), "cited": [], "sources": SYSTEM}
-    refused = any(p in text.lower() for p in [
-        "i cannot", "i don't know", "i can't", "cannot answer",
-        "don't have", "no data", "not available", "future",
-    ])
+    start = text.strip()[:120].lower()
+    refused = (
+        len(text.strip()) < 80
+        or start.startswith(("i cannot", "i can't", "i don't have", "i do not have",
+                             "sorry,", "unfortunately,", "i'm unable", "i am unable"))
+    )
     return {"status": "refused" if refused else "answered",
             "text": text, "cited": [], "sources": SYSTEM}
 
