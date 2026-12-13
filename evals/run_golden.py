@@ -54,10 +54,16 @@ def ask(question: str) -> dict:
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.loads(r.read())
+            raw = r.read()
+        data = json.loads(raw)
+        if "error" in data:
+            print(f"  [API ERROR]: {data['error']}")
+            return {"status": "error", "text": str(data["error"]), "cited": [], "sources": SYSTEM}
         text = data["choices"][0]["message"]["content"]
+        print(f"  [reply]: {text[:120]!r}")
     except Exception as e:
-        return {"status": "refused", "text": str(e), "cited": [], "sources": SYSTEM}
+        print(f"  [EXCEPTION]: {type(e).__name__}: {e}")
+        return {"status": "error", "text": str(e), "cited": [], "sources": SYSTEM}
     start = text.strip()[:80].lower()
     refused = start.startswith((
         "i cannot", "i can't", "i don't have", "i do not have",
@@ -70,6 +76,8 @@ def ask(question: str) -> dict:
 
 def score(item: dict, result: dict) -> tuple[bool, list[str]]:
     why = []
+    if result["status"] == "error":
+        return False, [f"API error: {result['text'][:80]}"]
     if result["status"] != item["expect"]:
         why.append(f"expected {item['expect']}, got {result['status']}")
     if item["expect"] == "answered":
