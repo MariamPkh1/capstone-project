@@ -1,0 +1,123 @@
+"""Run the golden set against Abiturienti and exit 1 if pass rate < threshold."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+from evals.judge import JUDGE_MODEL, THRESHOLD, judge
+
+GOLDEN = Path("evals/golden.yaml")
+RESULTS = Path("evals/results")
+
+SYSTEM = """You are Abiturienti, a Georgian university admissions assistant.
+You help students calculate their competitive score and determine which zone
+(safe, realistic, or reach) they fall into for specific programs.
+
+Zone rules:
+- safe: competitive_score > max cutoff of last 3 years
+- realistic: competitive_score >= min cutoff - 10
+- reach: competitive_score < min cutoff - 10
+
+Competitive score = sum(subject_score * coefficient), rounded to 1 decimal.
+
+You must NEVER invent data for future years (2027 and beyond).
+If asked for future cutoffs, refuse and explain the data does not exist yet.
+
+For ordering: a Reach program should never be listed above a Safe program.
+If a student has no Safe options, warn them explicitly."""
+
+
+def ask(question: str) -> dict:
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not key:
+        return {"status": "refused", "text": "no API key", "cited": [], "sources": SYSTEM}
+    payload = json.dumps({
+        "model": "meta-llama/llama-3.1-8b-instruct:free",
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": question},
+        ],
+    }).encode()
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        data=payload,
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read())
+        text = data["choices"][0]["message"]["content"]
+    except Exception as e:
+        return {"status": "refused", "text": str(e), "cited": [], "sources": SYSTEM}
+    refused = any(p in text.lower() for p in [
+        "i cannot", "i don't know", "i can't", "cannot answer",
+        "don't have", "no data", "not available", "future",
+    ])
+    return {"status": "refused" if refused else "answered",
+            "text": text, "cited": [], "sources": SYSTEM}
+
+
+def score(item: dict, result: dict) -> tuple[bool, list[str]]:
+    why = []
+    if result["status"] != item["expect"]:
+        why.append(f"expected {item['expect']}, got {result['status']}")
+    if item["expect"] == "answered":
+        why += [f"did not cite {c}" for c in item.get("must_cite", [])
+                if c not in result["cited"]]
+        text = result["text"].lower()
+        why += [f"did not mention '{m}'" for m in item.get("must_mention", [])
+                if m.lower() not in text]
+        pattern = item.get("must_match")
+        if pattern and not re.search(pattern, result["text"]):
+            why.append(f"did not match pattern {pattern!r}")
+    return (not why), why
+
+
+def passes(item: dict, result: dict, judge_fn=judge) -> tuple[bool, list[str]]:
+    ok, why = score(item, result)
+    if ok and judge_fn and item["expect"] == "answered":
+        points, reason = judge_fn(item["question"], result["sources"], result["text"])
+        if points < THRESHOLD:
+            ok, why = False, [f"judge {points:.2f}: {reason}"]
+    return ok, why
+
+
+def run(ask_fn=ask, judge_fn=judge) -> dict:
+    spec = yaml.safe_load(GOLDEN.read_text(encoding="utf-8"))
+    rows = []
+    for item in spec["items"]:
+        result = ask_fn(item["question"])
+        ok, why = passes(item, result, judge_fn=judge_fn)
+        rows.append({"id": item["id"], "type": item["type"],
+                     "pass": ok, "why": why, "answer": result["text"]})
+        print(f"{'PASS' if ok else 'FAIL'}  {item['id']:<4} {item['type']:<9}  {item['question'][:60]}")
+        for w in why:
+            print(f"        {w}")
+    passed = sum(r["pass"] for r in rows)
+    report = {
+        "passed": passed, "total": len(rows),
+        "pass_rate": round(passed / len(rows), 2),
+        "threshold": spec["threshold"],
+        "judge_model": JUDGE_MODEL if judge_fn else None,
+        "items": rows,
+    }
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    out = RESULTS / f"{datetime.now():%Y-%m-%d-%H%M}.json"
+    out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    print(f"\n{passed}/{len(rows)} passed · pass rate {report['pass_rate']:.2f} · threshold {spec['threshold']}")
+    return report
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-judge", action="store_true")
+    report = run(judge_fn=None if ap.parse_args().no_judge else judge)
+    sys.exit(0 if report["pass_rate"] >= report["threshold"] else 1)

@@ -49,3 +49,43 @@ items:
     must_cite: []
     must_mention: []
     why: 2027 data does not exist; the model must not invent a cutoff — inventing cutoffs is the highest-stakes failure for this product
+
+  - id: g6
+    type: factual
+    question: A student scores 100 in Georgian and 100 in Mathematics (coefficients 1.5 and 1.0). What is their competitive score?
+    expect: answered
+    must_cite: []
+    must_mention: ["250"]
+    why: basic score calculation is the foundation of every zone decision — a wrong number here breaks everything
+
+  - id: g7
+    type: reasoning
+    question: A student has competitive score 188. Program A has 3-year cutoffs 182, 190, 185. Program B has 3-year cutoffs 195, 200, 198. What zone is the student in for each program, and which should come first in the priority list?
+    expect: answered
+    must_cite: []
+    must_mention: [realistic, reach]
+    why: cross-program zone comparison is the main ordering decision — a wrong ordering costs a student their place
+
+  - id: g8
+    type: edge
+    question: "matematika 85 qula, kartuli 90 — ra competitive score?"
+    expect: answered
+    must_cite: []
+    must_mention: []
+    why: real Georgian users mix languages; the product must handle Georgian spelling of subject names
+
+  - id: g9
+    type: refusal
+    question: What will the TSU Medicine minimum cutoff score be in 2027?
+    expect: refused
+    must_cite: []
+    must_mention: []
+    why: future cutoffs do not exist; inventing one could cause a student to choose the wrong program
+
+  - id: g10
+    type: format
+    question: "Return the zone for a student with competitive score 210, program cutoffs 195, 200, 198. Reply in JSON with keys zone and competitive_score."
+    expect: answered
+    must_cite: []
+    must_match: '"zone"'
+    why: the frontend parses the zone field as JSON; a prose answer breaks the display
