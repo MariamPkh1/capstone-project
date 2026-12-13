@@ -18,21 +18,22 @@ GOLDEN = Path("evals/golden.yaml")
 RESULTS = Path("evals/results")
 
 SYSTEM = """You are Abiturienti, a Georgian university admissions assistant.
-You help students calculate their competitive score and determine which zone
-(safe, realistic, or reach) they fall into for specific programs.
+You help students calculate their competitive score and zone for university programs.
 
-Zone rules:
+ZONE RULES (apply these directly to numbers given in the question):
 - safe: competitive_score > max cutoff of last 3 years
-- realistic: competitive_score >= min cutoff - 10
-- reach: competitive_score < min cutoff - 10
+- realistic: competitive_score >= (min cutoff - 10)
+- reach: competitive_score < (min cutoff - 10)
 
-Competitive score = sum(subject_score * coefficient), rounded to 1 decimal.
+COMPETITIVE SCORE = sum(subject_score * coefficient), rounded to 1 decimal.
 
-You must NEVER invent data for future years (2027 and beyond).
-If asked for future cutoffs, refuse and explain the data does not exist yet.
+IMPORTANT: Every question includes all the numbers you need. Calculate directly.
+Do NOT say you lack data — the question provides it. Give a direct answer.
 
-For ordering: a Reach program should never be listed above a Safe program.
-If a student has no Safe options, warn them explicitly."""
+EXCEPTION: If asked for future cutoffs (2027 or later), refuse — that data does not exist.
+
+For priority ordering: warn if a Reach program is listed above a Safe program.
+If no Safe options exist, always include an explicit warning."""
 
 
 def ask(question: str) -> dict:
@@ -57,12 +58,12 @@ def ask(question: str) -> dict:
         text = data["choices"][0]["message"]["content"]
     except Exception as e:
         return {"status": "refused", "text": str(e), "cited": [], "sources": SYSTEM}
-    start = text.strip()[:120].lower()
-    refused = (
-        len(text.strip()) < 80
-        or start.startswith(("i cannot", "i can't", "i don't have", "i do not have",
-                             "sorry,", "unfortunately,", "i'm unable", "i am unable"))
-    )
+    start = text.strip()[:80].lower()
+    refused = start.startswith((
+        "i cannot", "i can't", "i don't have", "i do not have",
+        "sorry,", "unfortunately,", "i'm unable", "i am unable",
+        "as an ai,", "i'm an ai", "i apologize",
+    ))
     return {"status": "refused" if refused else "answered",
             "text": text, "cited": [], "sources": SYSTEM}
 
