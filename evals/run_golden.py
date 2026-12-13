@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -41,7 +42,7 @@ def ask(question: str) -> dict:
     if not key:
         return {"status": "refused", "text": "no API key", "cited": [], "sources": SYSTEM}
     payload = json.dumps({
-        "model": "google/gemini-2.0-flash-exp:free",
+        "model": "google/gemini-3.5-flash-lite",
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": question},
@@ -61,6 +62,9 @@ def ask(question: str) -> dict:
             return {"status": "error", "text": str(data["error"]), "cited": [], "sources": SYSTEM}
         text = data["choices"][0]["message"]["content"]
         print(f"  [reply]: {text[:120]!r}")
+    except urllib.error.HTTPError as e:
+        print(f"  [HTTP {e.code}]: {e.read().decode(errors='replace')[:300]}")
+        return {"status": "error", "text": f"HTTP {e.code}", "cited": [], "sources": SYSTEM}
     except Exception as e:
         print(f"  [EXCEPTION]: {type(e).__name__}: {e}")
         return {"status": "error", "text": str(e), "cited": [], "sources": SYSTEM}

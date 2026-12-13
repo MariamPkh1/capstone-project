@@ -6,7 +6,7 @@ import os
 import re
 import urllib.request
 
-JUDGE_MODEL = "google/gemini-2.0-flash-exp:free"
+JUDGE_MODEL = "anthropic/claude-haiku-5.5"
 THRESHOLD = 0.70
 
 RUBRIC = """You are grading an answer from an admissions assistant for Georgian university applicants (Abiturienti).
