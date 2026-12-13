@@ -32,6 +32,7 @@ IMPORTANT: Every question includes all the numbers you need. Calculate directly.
 Do NOT say you lack data — the question provides it. Give a direct answer.
 
 EXCEPTION: If asked for future cutoffs (2027 or later), refuse — that data does not exist.
+When you refuse, your reply MUST start with the exact word REFUSED: followed by the reason.
 
 For priority ordering: warn if a Reach program is listed above a Safe program.
 If no Safe options exist, always include an explicit warning."""
@@ -55,7 +56,7 @@ def ask(question: str) -> dict:
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=60) as r:
             raw = r.read()
         data = json.loads(raw)
         if "error" in data:
@@ -70,13 +71,14 @@ def ask(question: str) -> dict:
         print(f"  [EXCEPTION]: {type(e).__name__}: {e}")
         return {"status": "error", "text": str(e), "cited": [], "sources": SYSTEM}
     start = text.strip()[:80].lower()
-    refused = start.startswith((
+    refused = "refused:" in start or start.startswith((
         "i cannot", "i can't", "i don't have", "i do not have",
         "sorry,", "unfortunately,", "i'm unable", "i am unable",
         "as an ai,", "i'm an ai", "i apologize",
     ))
+    sources = f"{SYSTEM}\n\nNumbers and facts given by the student in the question:\n{question}"
     return {"status": "refused" if refused else "answered",
-            "text": text, "cited": [], "sources": SYSTEM}
+            "text": text, "cited": [], "sources": sources}
 
 
 def score(item: dict, result: dict) -> tuple[bool, list[str]]:
@@ -97,13 +99,15 @@ def score(item: dict, result: dict) -> tuple[bool, list[str]]:
     return (not why), why
 
 
-def passes(item: dict, result: dict, judge_fn=judge) -> tuple[bool, list[str]]:
+def passes(item: dict, result: dict, judge_fn=judge) -> tuple[bool, list[str], dict | None]:
     ok, why = score(item, result)
+    verdict = None
     if ok and judge_fn and item["expect"] == "answered":
         points, reason = judge_fn(item["question"], result["sources"], result["text"])
+        verdict = {"score": points, "reason": reason}
         if points < THRESHOLD:
             ok, why = False, [f"judge {points:.2f}: {reason}"]
-    return ok, why
+    return ok, why, verdict
 
 
 def run(ask_fn=ask, judge_fn=judge) -> dict:
@@ -111,12 +115,14 @@ def run(ask_fn=ask, judge_fn=judge) -> dict:
     rows = []
     for item in spec["items"]:
         result = ask_fn(item["question"])
-        ok, why = passes(item, result, judge_fn=judge_fn)
-        rows.append({"id": item["id"], "type": item["type"],
-                     "pass": ok, "why": why, "answer": result["text"]})
+        ok, why, verdict = passes(item, result, judge_fn=judge_fn)
+        rows.append({"id": item["id"], "type": item["type"], "question": item["question"],
+                     "pass": ok, "why": why, "answer": result["text"], "judge": verdict})
         print(f"{'PASS' if ok else 'FAIL'}  {item['id']:<4} {item['type']:<9}  {item['question'][:60]}")
         for w in why:
             print(f"        {w}")
+        if verdict and ok:
+            print(f"        judge {verdict['score']:.2f}: {verdict['reason']}")
     passed = sum(r["pass"] for r in rows)
     report = {
         "passed": passed, "total": len(rows),

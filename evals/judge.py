@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 
 JUDGE_MODEL = "anthropic/claude-haiku-5.5"
@@ -25,7 +26,7 @@ def judge(question: str, sources: str, answer: str) -> tuple[float, str]:
     prompt = RUBRIC.format(question=question, sources=sources, answer=answer)
     payload = json.dumps({
         "model": JUDGE_MODEL,
-        "max_tokens": 200,
+        "max_tokens": 2000,
         "messages": [{"role": "user", "content": prompt}],
     }).encode()
     req = urllib.request.Request(
@@ -34,11 +35,17 @@ def judge(question: str, sources: str, answer: str) -> tuple[float, str]:
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=90) as r:
             data = json.loads(r.read())
-        content = data["choices"][0]["message"]["content"]
-        found = re.search(r"\{.*\}", content, re.S)
+        msg = data["choices"][0]["message"]
+        content = msg.get("content") or msg.get("reasoning") or ""
+        found = re.search(r"\{[^{}]*\"score\"[^{}]*\}", content, re.S)
+        if not found:
+            print(f"  [judge raw reply]: {content[:200]!r}")
+            return 0.0, "the judge's reply had no score"
         d = json.loads(found.group(0))
         return float(d["score"]), str(d["reason"])
+    except urllib.error.HTTPError as e:
+        return 0.0, f"judge HTTP {e.code}: {e.read().decode(errors='replace')[:200]}"
     except Exception as e:
         return 0.0, f"judge error: {e}"

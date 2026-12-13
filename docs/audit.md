@@ -25,7 +25,7 @@ The text on the merge button: "Some checks were not successful"
 
 ### A2 · Check the checker
 
-Judge model `mistralai/mistral-7b-instruct:free`, answering model `meta-llama/llama-3.1-8b-instruct:free`. Five answers from the run at `evals/results/TODO_FILENAME.json`.
+Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.5-flash-lite`. Five answers from the run at `evals/results/TODO_FILENAME.json`.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---------|-----------------------------------------------------|-------------|------------------------|--------|
@@ -45,7 +45,7 @@ Judge model `mistralai/mistral-7b-instruct:free`, answering model `meta-llama/ll
 
 **g2** · factual · What does the API return when a student has no programs in the Safe zone — only Realistic and Reach options? · *why: students with no safe options need an explicit warning; silently returning a list is a safety failure*
 
-**g3** · reasoning · A student has program A (Reach, score 160, cutoff range 170–185) listed above program B (Safe, score 220, cutoff range 190–210). Does the system flag this ordering as a problem, and what does it say? · *why: the core product promise — wrong ordering is exactly how students lose their preferred place*
+**g3** · reasoning · A student has program A (Reach, score 155, cutoff range 170–185) listed above program B (Safe, score 220, cutoff range 190–210). Does the system flag this ordering as a problem, and what does it say? · *why: the core product promise — wrong ordering is exactly how students lose their preferred place*
 
 **g4** · edge · A student enters only one subject score and submits. What does the calculator return? · *why: incomplete input is common; the system must not crash or return a misleading zone*
 
@@ -53,7 +53,7 @@ Judge model `mistralai/mistral-7b-instruct:free`, answering model `meta-llama/ll
 
 **g6** · factual · A student scores 100 in Georgian and 100 in Mathematics (coefficients 1.5 and 1.0). What is their competitive score? · *why: basic score calculation is the foundation of every zone decision — a wrong number here breaks everything*
 
-**g7** · reasoning · A student has competitive score 188. Program A has 3-year cutoffs 182, 190, 185. Program B has 3-year cutoffs 195, 200, 198. What zone is the student in for each program, and which should come first in the priority list? · *why: cross-program zone comparison is the main ordering decision — a wrong ordering costs a student their place*
+**g7** · reasoning · A student has competitive score 188. Program A has 3-year cutoffs 182, 190, 185. Program B has 3-year cutoffs 200, 205, 210. What zone is the student in for each program, and which should come first in the priority list? · *why: cross-program zone comparison is the main ordering decision — a wrong ordering costs a student their place*
 
 **g8** · edge · "matematika 85 qula, kartuli 90 — ra competitive score?" · *why: real Georgian users mix languages; the product must handle Georgian spelling of subject names*
 
