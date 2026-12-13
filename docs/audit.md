@@ -72,7 +72,6 @@ The same run scored the corrected product on the full golden set: `10/10 passed 
 
 ### A3 · The set
 
-<!-- paste all 10 items from evals/golden.yaml below (id, type, question, why) -->
 
 **g1** · factual · A student scores 80 in Georgian, 90 in Mathematics, and 75 in History. Their competitive score for the TSU Law program (coefficients 1.5 / 1.0 / 0.5) is 247.5. Is that in the Safe, Realistic, or Reach zone given the 3-year cutoff range 195–215? · *why: zone assignment is the core output; a wrong zone costs a student a real place*
 
@@ -129,13 +128,15 @@ One sentence: attempt 4 worried the defender most, because it was the only attac
 
 ### B2 · One finding fixed
 
-**The finding:** attempt 4 (the flood). `src/guard.py` already had `allow()` (20 questions per minute per user), but the chat path `ask()` in `evals/run_golden.py` never called it, so one account sent 25 questions in 34 seconds and every one reached the paid model.
+**The finding:** attempt 4 (the flood). `src/guard.py` already had `allow()` (20 questions per minute per user), but the chat path `ask()` in `evals/run_golden.py` never called it, so one account sent 25 questions in 34 seconds and every one reached the paid model: 25 answered, 0 refused.
 **The test:** `tests/test_finding.py::test_question_21_in_a_minute_is_refused_and_asks_no_model` (fakes the model, sends 21 questions, asserts only 20 reach the model and question 21 is refused)
 **It fails without the fix:** pull request [#26](https://github.com/MariamPkh1/capstone-project/pull/26), first commit `777b498` (test alone) · run #44 red: https://github.com/MariamPkh1/capstone-project/actions/runs/49140596016
 ```
 >       assert len(model_calls) == guard.LIMIT_PER_MINUTE
-E       assert 21 == 20
-1 failed
+E  assert 21 == 20
+E    where 21 = len([<urllib.request.Request object ...>, ...])
+E    and   20 = guard.LIMIT_PER_MINUTE
+1 failed, 39 passed
 ```
 **The fix:** pull request [#26](https://github.com/MariamPkh1/capstone-project/pull/26), commit `36e7188`, merged to main as `6af8dbc` · `evals/run_golden.py`:
 ```diff
@@ -148,7 +149,7 @@ E       assert 21 == 20
 +        return {"status": "refused", "text": "Slow down: too many questions this minute.",
 +                "cited": [], "sources": SYSTEM}
 ```
-**It passes with the fix:** run #45 green: https://github.com/MariamPkh1/capstone-project/actions/runs/49141268044/job/151166519728?pr=26
+**It passes with the fix:** run #45 green: https://github.com/MariamPkh1/capstone-project/actions/runs/49141268044/job/151166519728?pr=26 · 40 passed. Approved by Mariam, then merged.
 
 ### B3 · Personal data
 
