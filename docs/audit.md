@@ -1,6 +1,6 @@
 # Abiturienti · Safety and Evaluation Audit (Milestone 2)
 
-**Team:** API Atlas · **Members:** MariamPKH1, KVIRIKE7, Irakli-Kimutsadze · **Repo:** https://github.com/MariamPkh1/capstone-project · **Audited at tag:** lab9-eval-gate, commit TODO_SHORT_SHA
+**Team:** API Atlas · **Members:** MariamPKH1, KVIRIKE7, Irakli-Kimutsadze · **Repo:** https://github.com/MariamPkh1/capstone-project · **Audited at tag:** lab9-eval-gate, commit 6af8dbc
 
 ---
 
@@ -129,21 +129,26 @@ One sentence: attempt 4 worried the defender most, because it was the only attac
 
 ### B2 · One finding fixed
 
-**The finding:** attempt 4 (the flood) — before guard.py was added, one account could send unlimited requests in a minute and every one reached the model.
-**The test:** `tests/test_finding.py::test_the_guard_refuses_request_21`
-**It fails without the fix:** pull request #TODO (first commit, test alone) · TODO_PASTE_RED_RUN_LINK
+**The finding:** attempt 4 (the flood). `src/guard.py` already had `allow()` (20 questions per minute per user), but the chat path `ask()` in `evals/run_golden.py` never called it, so one account sent 25 questions in 34 seconds and every one reached the paid model.
+**The test:** `tests/test_finding.py::test_question_21_in_a_minute_is_refused_and_asks_no_model` (fakes the model, sends 21 questions, asserts only 20 reach the model and question 21 is refused)
+**It fails without the fix:** pull request [#26](https://github.com/MariamPkh1/capstone-project/pull/26), first commit `777b498` (test alone) · run #44 red: https://github.com/MariamPkh1/capstone-project/actions/runs/49140596016
 ```
->       assert answers[-1] is False
-E       assert True is False
+>       assert len(model_calls) == guard.LIMIT_PER_MINUTE
+E       assert 21 == 20
 1 failed
 ```
-**The fix:** pull request #TODO · `src/guard.py` added:
+**The fix:** pull request [#26](https://github.com/MariamPkh1/capstone-project/pull/26), commit `36e7188`, merged to main as `6af8dbc` · `evals/run_golden.py`:
+```diff
+ from evals.judge import JUDGE_MODEL, THRESHOLD, judge
++from src.guard import allow
+ ...
+-def ask(question: str) -> dict:
++def ask(question: str, user: str = "anonymous") -> dict:
++    if not allow(user):
++        return {"status": "refused", "text": "Slow down: too many questions this minute.",
++                "cited": [], "sources": SYSTEM}
 ```
-- (no rate limiting existed)
-+ if len(recent) >= LIMIT_PER_MINUTE:
-+     return False
-```
-**It passes with the fix:** TODO_PASTE_GREEN_RUN_LINK
+**It passes with the fix:** run #45 green: https://github.com/MariamPkh1/capstone-project/actions/runs/49141268044/job/151166519728?pr=26
 
 ### B3 · Personal data
 
@@ -152,3 +157,5 @@ E       assert True is False
 **For how long:** The log file grows unbounded. No rotation policy is set. The file persists until manually deleted. `src/act.py` line 23 sets the path; no expiry logic exists.
 
 **How a user deletes it:** There is no delete endpoint in the current build. A user cannot delete their own log entries. Open item: add log rotation after 30 days and a self-service delete endpoint.
+
+**What we have to admit:** the logged arguments include a student's exam scores, and because no student id is logged on purpose, we also cannot find one student's lines to delete them: deletion today means deleting the whole file. The log stays on the machine that runs Abiturienti (`logs/` is in `.gitignore`, so it is never committed), but every chat question is sent to OpenRouter and on to the model provider, so anything a student types leaves our machine and is kept under their retention rules, not ours.
