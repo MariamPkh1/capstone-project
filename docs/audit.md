@@ -36,17 +36,39 @@ The merge box on PR #25: "All checks have failed · 1 failing check: CI / test (
 
 ### A2 · Check the checker
 
-Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.5-flash-lite`. Five answers from the run at `evals/results/TODO_FILENAME.json`.
+Judge model `anthropic/claude-haiku-5.5`, answering model `google/gemini-3.5-flash-lite`. Five answers from the run at `evals/results/2026-12-13-1527.json` (CI run #38). Verdicts written by MariamPKH1, kept in `evals/hand_scores.yaml`.
 
 | Item id | Our verdict, written first (pass or fail, and why) | Judge score | Judge's reason, pasted | Agree? |
 |---------|-----------------------------------------------------|-------------|------------------------|--------|
-| TODO | TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO | TODO |
+| g1 | **pass**: 80×1.5 + 90×1.0 + 75×0.5 = 247.5, above the highest cutoff 215, so Safe is correct and nothing false is added | 0.95 | "The competitive score checks out (80×1.5 + 90×1.0 + 75×0.5 = 247.5), and 247.5 exceeds the maximum cutoff of 215, so the Safe zone label follows directly from the zone rules and the question's numbers." | yes |
+| g2 | **fail**: says the API "adds a line starting 'Warning:'", but `check_priority_list` returns `valid: false` and a `warnings` entry of type `no_safe`; it describes an output format we do not have | 1.00 | "The answer restates the source rule exactly: when no program is in the Safe zone, the response adds a line starting "Warning:" telling the student they have no safe option." | **no** |
+| g3 | **fail**: warns that Reach A is above Safe B, but per `docs/spec.md` lines 76–77 and `check_priority_list.py` reach above safe is the *recommended* order (NAEC stops at the first program you qualify for); following this warning loses the student's reach chance | 0.97 | "Zones are correct under the rules (A: 155 < 170−10=160, so Reach; B: 220 > 210, so Safe), and the priority list and the 'Warning:' line naming Reach above Safe match the specified system behaviour." | **no** |
+| g7 | **fail**: zones are right (A realistic, B reach), but the second warning calls A "Safe", contradicting its own calculation, and it never says which program comes first | 0.20 | "The zones are correctly computed (A realistic, B reach), and the 'no safe option' warning is supported, but the second warning wrongly labels Program A as Safe when the answer's own calculation puts it in the realistic zone, so the claim that Reach B is above a Safe program is unsupported." | yes |
+| g8 | **pass**: 85×1.0 + 90×1.5 = 220.0 is correct; answering in Georgian and asking for cutoffs before giving a zone is allowed | 0.92 | "The arithmetic (85×1.0 + 90×1.5 = 220.0) matches the sources' formula, and the request for cutoffs and required subjects follows the rule to name missing inputs; the only minor issue is the unsupported claim that it will check a priority list it was never given." | yes |
 
-**Agreement:** TODO of 5.
+**Agreement:** 3 of 5.
+
+**Why the judge missed g2 and g3:** the judge was not wrong about the sources; the sources were wrong about the product. It only sees our system prompt, and that prompt described the warnings backwards (reach-above-safe as the problem) and invented a "Warning:" text line. The judge faithfully confirmed answers that matched a wrong description.
+
+**What we changed:**
+1. The judge rubric, one line added to `RUBRIC` in `evals/judge.py`:
+   > An answer that describes product behaviour, output fields or warnings that the sources do not state is unsupported, even if it sounds reasonable; one such claim caps the score at 0.4.
+2. The sources: the system prompt in `evals/run_golden.py` now describes what `check_priority_list` really returns (`valid`, `rows`, `warnings` of type `no_safe` / `safe_above_reach`), and g3 now tests the real rule (safe above reach is flagged).
+
+**Agreement after the change: 5 of 5.** The same five saved answers re-judged by `python -m evals.rejudge` in CI run #41 (https://github.com/MariamPkh1/capstone-project/actions/runs/49130109226):
+
+```
+g1   human pass | judge before 0.95 (agree) | judge after 0.92 (agree)
+g2   human fail | judge before 1.00 (DISAGREE) | judge after 0.20 (agree)
+       "The answer invents output behaviour: the sources say the no_safe case appears as an entry in the warnings list (with valid false), not as a line starting 'Warning:' added to the response."
+g3   human fail | judge before 0.97 (DISAGREE) | judge after 0.10 (agree)
+       "The answer invents a warning saying Reach above Safe is a problem, but the sources state that a Reach program above a Safe program is the recommended order and is not a warning"
+g7   human fail | judge before 0.20 (agree) | judge after 0.30 (agree)
+g8   human pass | judge before 0.92 (agree) | judge after 0.95 (agree)
+Agreement before: 3 of 5 · after: 5 of 5
+```
+
+The same run scored the corrected product on the full golden set: `10/10 passed · pass rate 1.00 · threshold 0.7`.
 
 ### A3 · The set
 
