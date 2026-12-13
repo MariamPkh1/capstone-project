@@ -41,7 +41,7 @@ def ask(question: str) -> dict:
     if not key:
         return {"status": "refused", "text": "no API key", "cited": [], "sources": SYSTEM}
     payload = json.dumps({
-        "model": "meta-llama/llama-3.1-8b-instruct:free",
+        "model": "google/gemini-2.0-flash-exp:free",
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": question},
